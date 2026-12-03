@@ -2,13 +2,23 @@ name: terraform
 on:
   pull_request:
     paths:
-      - 'infra/terraform/**'
-      - '.github/workflows/terraform.yml'
+      - '**/*.tf'
+      - '**/*.tf.json'
+      - '**/*.tfvars'
+      - '**/*.tfvars.json'
+      - '**/*.tfvars.example'
+      - '**/.terraform.lock.hcl'
+      - '**/backend.hcl.example'
   push:
     branches: [main]
     paths:
-      - 'infra/terraform/**'
-      - '.github/workflows/terraform.yml'
+      - '**/*.tf'
+      - '**/*.tf.json'
+      - '**/*.tfvars'
+      - '**/*.tfvars.json'
+      - '**/*.tfvars.example'
+      - '**/.terraform.lock.hcl'
+      - '**/backend.hcl.example'
 permissions:
   contents: read
 jobs:
