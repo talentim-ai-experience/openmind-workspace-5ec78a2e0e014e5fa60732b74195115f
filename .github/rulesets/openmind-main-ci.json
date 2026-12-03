@@ -1,0 +1,44 @@
+{
+  "name": "OpenMind main CI - organization owner bypass only",
+  "target": "branch",
+  "enforcement": "active",
+  "bypass_actors": [
+    {
+      "actor_id": null,
+      "actor_type": "OrganizationAdmin",
+      "bypass_mode": "pull_request"
+    }
+  ],
+  "conditions": {
+    "repository_name": {
+      "include": ["openmind.ai"],
+      "exclude": [],
+      "protected": true
+    },
+    "ref_name": {
+      "include": ["refs/heads/main"],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": true,
+        "do_not_enforce_on_create": false,
+        "required_status_checks": [
+          { "context": "static-checks", "integration_id": 15368 },
+          { "context": "unit-tests", "integration_id": 15368 },
+          { "context": "integration-tests", "integration_id": 15368 },
+          { "context": "e2e-tests", "integration_id": 15368 },
+          { "context": "build", "integration_id": 15368 },
+          { "context": "dependencies", "integration_id": 15368 },
+          { "context": "production-dependencies", "integration_id": 15368 },
+          { "context": "secret-scan", "integration_id": 15368 },
+          { "context": "codeql", "integration_id": 15368 },
+          { "context": "validate", "integration_id": 15368 }
+        ]
+      }
+    }
+  ]
+}

@@ -11,9 +11,14 @@ tone_instructions: >-
 
 reviews:
   profile: chill
+  review_progress: true
+  commit_status: true
+  fail_commit_status: true
   auto_approvals:
-    enabled: false
+    enabled: true
     allow_author_approval: false
+    approve_on_skipped_review: false
+    max_merge_risk: critical
   high_level_summary: true
   high_level_summary_in_walkthrough: true
   high_level_summary_instructions: >-
@@ -53,6 +58,7 @@ reviews:
       enabled: false
     custom: []
   pre_merge_checks:
+    override_requested_reviewers_only: true
     title:
       mode: off
     description:
@@ -75,8 +81,9 @@ reviews:
         recommendation; explain the issue, why it matters, the principle, and
         actionable guidance. Ground findings in changed code with useful inline
         comments; avoid duplicate comments and unrelated refactors. Encourage
-        understanding and human verification. Provide advice only: never modify
-        code, commit, approve, or merge pull requests.
+        understanding and human verification. Request changes for actionable
+        findings and approve only after the current commit is reviewed and the
+        findings are addressed. Never modify code, commit, or merge pull requests.
     - path: 'web/**'
       instructions: >-
         Apply AGENTS.md's frontend ownership, system/UI layering, Storybook,

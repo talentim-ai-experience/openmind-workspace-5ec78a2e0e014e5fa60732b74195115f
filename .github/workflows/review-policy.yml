@@ -1,0 +1,50 @@
+name: review-policy
+on:
+  pull_request_target:
+    types:
+      [
+        opened,
+        synchronize,
+        reopened,
+        ready_for_review,
+        converted_to_draft,
+        closed,
+      ]
+  workflow_run:
+    workflows: [review-policy-events]
+    types: [completed]
+  check_run:
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Pull request number to recheck
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+  checks: read
+  pull-requests: read
+  statuses: write
+concurrency:
+  group: review-policy-${{ github.event.pull_request.number && format('PR {0}', github.event.pull_request.number) || github.event.workflow_run.display_title || github.event.check_run.head_sha || github.event.inputs.pull_request || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  enforce:
+    if: github.event_name != 'check_run' || (github.event.check_run.app.id == 347564 && github.event.check_run.name == 'CodeRabbit')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Privileged metadata evaluation always uses trusted main, never PR code.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Verify current review metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/review-policy/run.mjs

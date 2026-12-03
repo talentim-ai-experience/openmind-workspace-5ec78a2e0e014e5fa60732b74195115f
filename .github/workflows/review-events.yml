@@ -1,0 +1,13 @@
+name: review-policy-events
+run-name: PR ${{ github.event.pull_request.number }}
+on:
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+permissions: {}
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # Unprivileged relay only: no checkout, artifacts, credentials, or PR code.
+      - run: ':'

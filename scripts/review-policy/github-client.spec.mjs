@@ -1,0 +1,93 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createGitHubClient } from './github-client.mjs';
+import { REPOSITORY, SHA } from './testing/fixtures.mjs';
+
+function client(fetchImpl) {
+  return createGitHubClient({
+    repository: REPOSITORY,
+    token: 'test-token',
+    fetchImpl,
+  });
+}
+
+describe('GitHub review metadata client', () => {
+  it('paginates past the first 100 reviews before making a decision', async () => {
+    const first = Array.from({ length: 100 }, (_, id) => ({ id }));
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json(first))
+      .mockResolvedValueOnce(
+        Response.json([{ id: 101, state: 'CHANGES_REQUESTED' }]),
+      );
+    const result = await client(fetchImpl).list('/pulls/1/reviews');
+    expect(result).toHaveLength(101);
+    expect(fetchImpl.mock.calls[1][0]).toMatch(/per_page=100&page=2$/);
+  });
+
+  it('reads paginated check-run envelopes and rejects malformed responses', async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(Response.json({ check_runs: [] }));
+    expect(
+      await client(fetchImpl).list('/commits/ref/check-runs', 'check_runs'),
+    ).toEqual([]);
+    fetchImpl.mockResolvedValue(Response.json({ invalid: true }));
+    await expect(client(fetchImpl).list('/pulls')).rejects.toThrow(
+      'GitHub metadata response is invalid.',
+    );
+  });
+
+  it('publishes only a fixed context and status metadata to the same repository', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(Response.json({}));
+    await client(fetchImpl).publish(SHA, {
+      state: 'pending',
+      description: 'Waiting.',
+    });
+    const [url, options] = fetchImpl.mock.calls[0];
+    expect(url).toBe(
+      `https://api.github.com/repos/${REPOSITORY}/statuses/${SHA}`,
+    );
+    expect(JSON.parse(options.body)).toEqual({
+      context: 'review-policy',
+      state: 'pending',
+      description: 'Waiting.',
+    });
+    expect(options.redirect).toBe('error');
+  });
+
+  it('retries a transient response once without exposing response bodies', async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response('private provider response', { status: 503 }),
+      )
+      .mockResolvedValueOnce(Response.json([]));
+    expect(await client(fetchImpl).list('/pulls')).toEqual([]);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    fetchImpl.mockResolvedValue(
+      new Response('private response', { status: 403 }),
+    );
+    await expect(client(fetchImpl).get('/pulls')).rejects.toThrow(
+      'GitHub metadata request failed.',
+    );
+  });
+
+  it('sanitizes network exceptions and rejects invalid configuration', async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockRejectedValue(new Error('test-token private data'));
+    await expect(client(fetchImpl).get('/pulls')).rejects.toThrow(
+      'GitHub metadata request failed.',
+    );
+    expect(() =>
+      createGitHubClient({ repository: '../repo', token: 'test-token' }),
+    ).toThrow();
+    expect(() => createGitHubClient({ repository: REPOSITORY })).toThrow();
+    expect(() =>
+      client(fetchImpl).publish('../ref', { state: 'success' }),
+    ).toThrow();
+    await expect(client(fetchImpl).get('/../../other/repo')).rejects.toThrow(
+      'Invalid metadata path.',
+    );
+  });
+});

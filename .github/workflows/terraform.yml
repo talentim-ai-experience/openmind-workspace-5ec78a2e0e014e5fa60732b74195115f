@@ -1,14 +1,6 @@
 name: terraform
 on:
   pull_request:
-    paths:
-      - '**/*.tf'
-      - '**/*.tf.json'
-      - '**/*.tfvars'
-      - '**/*.tfvars.json'
-      - '**/*.tfvars.example'
-      - '**/.terraform.lock.hcl'
-      - '**/backend.hcl.example'
   push:
     branches: [main]
     paths:
