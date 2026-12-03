@@ -1,0 +1,182 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# V2 retains the built-in linked-issue check and supports optional local reviews.
+language: en-US
+early_access: false
+enable_free_tier: true
+inheritance: false
+tone_instructions: >-
+  Be a constructive senior engineer mentoring early-career contributors.
+  Explain each meaningful issue, its impact, the engineering principle, and
+  an actionable solution. Avoid subjective nitpicks and repetitive feedback.
+
+reviews:
+  profile: chill
+  auto_approvals:
+    enabled: false
+    allow_author_approval: false
+  high_level_summary: true
+  high_level_summary_in_walkthrough: true
+  high_level_summary_instructions: >-
+    Summarize behavior changes concisely. Identify missing acceptance criteria,
+    out-of-scope changes, and verification gaps against the linked original issue.
+    State when issue context is missing or inaccessible; do not infer completion.
+  collapse_walkthrough: true
+  changed_files_summary: false
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+  assess_linked_issues: true
+  related_issues: false
+  related_prs: false
+  suggested_labels: false
+  auto_apply_labels: false
+  suggested_reviewers: false
+  auto_assign_reviewers: false
+  in_progress_fortune: false
+  poem: false
+  enable_prompt_for_ai_agents: false
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    auto_pause_after_reviewed_commits: 0
+    drafts: false
+    base_branches: ['^main$']
+  finishing_touches:
+    unit_tests:
+      enabled: false
+    simplify:
+      enabled: false
+    autofix:
+      enabled: false
+    fix_ci:
+      enabled: false
+    resolve_merge_conflict:
+      enabled: false
+    custom: []
+  pre_merge_checks:
+    title:
+      mode: off
+    description:
+      mode: warning
+    issue_assessment:
+      mode: warning
+    custom_checks: []
+  path_instructions:
+    - path: '**'
+      instructions: >-
+        Use the loaded repository guidelines as the source of truth, with the
+        applicable service guidance. Review correctness, documented service
+        boundaries, reuse, authorization, security, maintainability, readability,
+        performance, sanitized error handling, type safety, behavioral test
+        coverage, unnecessary complexity, and relevant backward compatibility.
+        Compare implementation with the original linked GitHub issue's requirements,
+        acceptance criteria, constraints, expected behavior, and scope. Flag a
+        missing issue link or inaccessible context instead of inventing requirements.
+        Label meaningful findings Critical, Required improvement, or Optional
+        recommendation; explain the issue, why it matters, the principle, and
+        actionable guidance. Ground findings in changed code with useful inline
+        comments; avoid duplicate comments and unrelated refactors. Encourage
+        understanding and human verification. Provide advice only: never modify
+        code, commit, approve, or merge pull requests.
+    - path: 'web/**'
+      instructions: >-
+        Apply AGENTS.md's frontend ownership, system/UI layering, Storybook,
+        focused-hook, form, copy, accessibility, and responsive-layout rules.
+        Check transient chat lifecycle, safe assistant rendering, and automatic
+        message direction against ARCHITECTURE.md, including page cleanup.
+    - path: 'bff-service/**'
+      instructions: >-
+        Review the browser trust boundary documented in ARCHITECTURE.md:
+        opaque encrypted sessions, nullable session bootstrap, same-origin writes,
+        refresh locking, verified identity forwarding, and no-store responses.
+        Check that session snapshots contain identity only and errors disclose no
+        tokens or content. Apply the documented migration rules to schema changes.
+    - path: 'auth-service/**'
+      instructions: >-
+        Review internal authentication, Argon2id passwords, restricted JWT
+        verification, active-user checks, and atomic refresh rotation/replay
+        revocation against ARCHITECTURE.md and SECURITY.md. Check ownership of
+        credential/token tables and registered forward-only migrations.
+    - path: 'main-api/**'
+      instructions: >-
+        Check authenticated profile access and server-verified identity against
+        ARCHITECTURE.md. Preserve ownership of the users schema, typed identity
+        columns, and registered migrations; reject browser-supplied authorization.
+    - path: 'agent-service/**'
+      instructions: >-
+        Check the internal service guard and bounded transient text processing
+        against ARCHITECTURE.md. Preserve provider injection, concurrency limits,
+        sanitized errors, and the absence of a database/content store or external
+        execution. Keep provider client construction in its factory.
+    - path: 'shared/**'
+      instructions: >-
+        Review shared DTO validation, JWT/internal guards, production configuration,
+        safe logging, database helpers, and consumer compatibility under the
+        documented boundaries. Verify helper definitions, exports, and consumer
+        imports together; avoid duplicate helpers and compatibility shims.
+    - path: 'orchestrator-sdk/**'
+      instructions: >-
+        Keep provider adapters in-process under ARCHITECTURE.md. Check factory
+        construction, provider/model matching, bounded retries/timeouts and output,
+        structured parsing, usage mapping, sanitized errors, and OpenAI store:false.
+        Require paid calls to be mocked in automated tests.
+    - path: 'infra/**'
+      instructions: >-
+        Apply SECURITY.md, docs/ENGINEERING.md, and the Terraform runbook to local
+        isolation, private networking, managed secrets, verified TLS, least
+        privilege, backup retention, and production approval gates. Flag state,
+        plan files, provider caches, or broad access committed to source.
+    - path: '.github/**'
+      instructions: >-
+        Preserve existing CI/security checks, pinned actions, minimal permissions,
+        fork-safe pull_request validation, and approved production environments.
+        Flag secret exposure, privileged execution of untrusted fork code,
+        weakened maintainer approval, or automated code changes/merges. Review
+        changes to this integration and critical configuration as security-sensitive.
+    - path: '**/*.{spec,test}.{ts,tsx,mts,mjs}'
+      instructions: >-
+        Apply CONTRIBUTING.md and docs/ENGINEERING.md test expectations. Prefer
+        behavioral regression coverage, mocked paid providers, synthetic data,
+        local disposable databases, privacy assertions, and migration first-run
+        and no-pending reruns. Do not suggest tests that merely mirror implementation.
+
+chat:
+  art: false
+  auto_reply: true
+  allow_non_org_members: true
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - '**/AGENTS.md'
+      - 'ARCHITECTURE.md'
+      - 'CONTRIBUTING.md'
+      - 'SECURITY.md'
+      - files: 'docs/ENGINEERING.md'
+        applyTo: '**'
+      - files: 'infra/terraform/README.md'
+        applyTo: 'infra/**,.github/workflows/**,scripts/production/**'
+  learnings:
+    scope: local
+  issues:
+    scope: local
+  pull_requests:
+    scope: local
+  automatic_linking_mode: disabled
+  linked_repositories: []
+  jira:
+    usage: disabled
+  linear:
+    usage: disabled
+  mcp:
+    usage: disabled
+
+issue_enrichment:
+  auto_enrich:
+    enabled: false
+  planning:
+    enabled: false
+    auto_planning:
+      enabled: false
+  labeling:
+    auto_apply_labels: false

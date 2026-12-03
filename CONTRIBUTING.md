@@ -11,3 +11,41 @@ Changes to authentication, authorization, provider adapters, quota enforcement, 
 Before opening a pull request, run the documented format, lint, typecheck, unit, integration, browser, build and privacy checks. Explain behavior, validation and material limits in the PR description. Do not add conversation persistence, analytics capturing content, speculative entities or placeholder features.
 
 Never submit `.env.local`, state files, plan files, caches, credentials, paid-provider transcripts or generated build output. Report security issues privately according to SECURITY.md. Follow CODE_OF_CONDUCT.md and retain applicable third-party notices.
+
+## Pull request and review workflow
+
+1. Understand the assigned or selected GitHub Issue: requirements, acceptance criteria, technical constraints, expected behavior, and scope. Clarify gaps with maintainers before implementation.
+2. Implement the agreed changes locally on a focused branch.
+3. Run relevant tests, linting, and type checks during development, then the required repository checks below before requesting review.
+4. Optionally run a local review through the official [CodeRabbit IDE extension](https://docs.coderabbit.ai/ide) or [CLI](https://docs.coderabbit.ai/cli). Use included free allowances only; local review is optional and never a paid prerequisite.
+5. Open a non-draft pull request targeting `main`, using the PR template and linking the original issue. Use `Closes #ISSUE_NUMBER` only when the PR fully resolves it; use `Refs #ISSUE_NUMBER` for partial work. Map each acceptance criterion to implementation and verification, and identify remaining work.
+6. Receive CodeRabbit's automated feedback, including linked-issue assessment. If manual triggering is required, post the command below in a PR comment.
+7. Understand and address meaningful findings. Feedback should explain the issue, impact, engineering principle, and a practical solution, distinguishing critical issues, required improvements, and optional recommendations. Ask for clarification or explain a disagreement with evidence; do not blindly apply generated fixes.
+8. Push improvements and rerun the affected checks.
+9. Receive an incremental review of the new commits. Trigger it manually again where required.
+10. Obtain final approval from a human maintainer who verifies behavior, acceptance criteria, security/privacy controls, and CI results.
+11. A human maintainer merges the PR after required approvals and checks pass.
+
+```text
+@coderabbitai review
+```
+
+Under CodeRabbit's current [Open Source policy](https://docs.coderabbit.ai/management/plans#rate-limits), public repositories with fewer than 10 GitHub stars require manual review triggering, including after additional pushes. The configuration enables initial and incremental automatic reviews where policy permits, skips drafts, and allows reviews of external-fork PRs targeting `main`. Reviews are subject to OSS rate and file limits; wait for the allowance to refill rather than enabling usage billing.
+
+CodeRabbit complements existing CI and human review. Its issue assessment runs in warning mode during the initial rollout; AI findings are advisory and never establish that every requirement is satisfied. Contributors remain responsible for understanding and validating changes. CodeRabbit must not modify code, approve, or merge PRs in this workflow.
+
+Run the required checks from the repository root (see the README for local PostgreSQL and browser prerequisites):
+
+```sh
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+npm run test:integration
+npm run build
+npm run test:e2e
+npm run check:privacy
+npm run check:public
+```
+
+Shared UI changes also require `npm run build:storybook`; infrastructure changes require the existing Terraform checks. Keep all existing CI validation enabled. Maintainers can find installation, permissions, branch protection, and rollout verification in [CodeRabbit setup](docs/CODERABBIT.md).
