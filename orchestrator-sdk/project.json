@@ -1,0 +1,6 @@
+{
+  "name": "orchestrator-sdk",
+  "sourceRoot": "orchestrator-sdk/src",
+  "projectType": "library",
+  "targets": {}
+}

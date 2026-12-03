@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node", "vite/client", "vitest/globals"]
+  },
+  "include": [
+    "auth-service/src/**/*.ts",
+    "bff-service/src/**/*.ts",
+    "main-api/src/**/*.ts",
+    "agent-service/src/**/*.ts",
+    "shared/src/**/*.ts",
+    "orchestrator-sdk/src/**/*.ts",
+    "web/src/**/*.ts",
+    "web/src/**/*.tsx",
+    "scripts/**/*.ts",
+    "tests/**/*.ts"
+  ]
+}

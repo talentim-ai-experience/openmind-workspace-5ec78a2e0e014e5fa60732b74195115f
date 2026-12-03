@@ -1,0 +1,18 @@
+aws_region = "eu-west-1"
+aws_account_id = "YOUR_DEDICATED_ACCOUNT_ID"
+domain = "chat.your-domain.example"
+zone_id = "YOUR_PUBLIC_HOSTED_ZONE_ID"
+github_repository = "YOUR_ORG/YOUR_REPO"
+alert_email = "ops@your-domain.example"
+llm_provider = "openai"
+llm_model = "YOUR_AVAILABLE_MODEL"
+# Set TF_VAR_origin_verify_secret from a secret manager, not a committed file.
+service_image_digests = {
+ bff-service = "sha256:REPLACE_WITH_BUILT_IMAGE_DIGEST"
+ auth-service = "sha256:REPLACE_WITH_BUILT_IMAGE_DIGEST"
+ main-api = "sha256:REPLACE_WITH_BUILT_IMAGE_DIGEST"
+ agent-service = "sha256:REPLACE_WITH_BUILT_IMAGE_DIGEST"
+}
+enable_services = false
+
+state_bucket_arn = "arn:aws:s3:::YOUR-OPENMIND-STATE-BUCKET"

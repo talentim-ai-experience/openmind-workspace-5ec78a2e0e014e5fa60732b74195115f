@@ -1,0 +1,6 @@
+{
+  "name": "shared",
+  "sourceRoot": "shared/src",
+  "projectType": "library",
+  "targets": {}
+}

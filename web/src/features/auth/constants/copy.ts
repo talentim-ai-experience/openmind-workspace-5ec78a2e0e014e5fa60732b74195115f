@@ -1,0 +1,25 @@
+export const AUTH_COPY = {
+  title: 'Better decisions start with a conversation.',
+  description:
+    'An open-source space to explore different perspectives and challenge assumptions.',
+  login: 'Welcome back',
+  signup: 'Create your account',
+  email: 'Email address',
+  password: 'Password',
+  fullName: 'Full name',
+  passwordHint: 'Use at least 8 characters.',
+  submitLogin: 'Continue',
+  submitSignup: 'Create account',
+  pending: 'Just a moment…',
+  switchSignup: 'New here? Create an account',
+  switchLogin: 'Already have an account? Sign in',
+  error: 'We couldn’t complete your request. Check your details and try again.',
+  tagline: 'Never think alone.',
+  privacy:
+    'Your conversations are temporary. They disappear when you leave or refresh.',
+  sessionError: 'We couldn’t connect. Please try again.',
+  retry: 'Try again',
+  loading: 'Opening OpenMind…',
+  logout: 'Log out',
+  account: 'Your account',
+} as const;

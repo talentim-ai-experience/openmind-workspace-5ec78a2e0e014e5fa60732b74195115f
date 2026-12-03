@@ -1,0 +1,53 @@
+{
+  "name": "agent-service",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "agent-service/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "webpack-cli build --node-env=production",
+          "node ../scripts/prepare-runtime.mjs agent-service"
+        ],
+        "parallel": false,
+        "cwd": "agent-service"
+      },
+      "configurations": {
+        "development": {
+          "commands": [
+            "webpack-cli build --node-env=development",
+            "node ../scripts/prepare-runtime.mjs agent-service"
+          ]
+        },
+        "production": {}
+      },
+      "outputs": ["{workspaceRoot}/dist/agent-service"]
+    },
+    "prune": {
+      "dependsOn": ["build"],
+      "executor": "nx:noop"
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "@nx/js:node",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "agent-service:build",
+        "runBuildTargetDependencies": true,
+        "watch": true,
+        "inspect": false
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "agent-service:build:development"
+        },
+        "production": {
+          "buildTarget": "agent-service:build:production"
+        }
+      }
+    }
+  },
+  "tags": []
+}

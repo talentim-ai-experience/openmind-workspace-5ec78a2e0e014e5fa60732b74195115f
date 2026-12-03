@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+.nx/
+.env*
+!.env.example
+*.tsbuildinfo
+.DS_Store
+test-results/
+playwright-report/
+**/.terraform/
+*.tfstate*
+*.tfplan
+*.auto.tfvars*
+*.tfvars
+!*.tfvars.example
+backend.hcl

@@ -1,0 +1,5 @@
+bucket = "YOUR-OPENMIND-STATE-BUCKET"
+key = "openmind/production/terraform.tfstate"
+region = "YOUR-AWS-REGION"
+encrypt = true
+use_lockfile = true

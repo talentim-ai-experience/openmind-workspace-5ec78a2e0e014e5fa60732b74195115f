@@ -1,0 +1,53 @@
+{
+  "name": "main-api",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "main-api/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "webpack-cli build --node-env=production",
+          "node ../scripts/prepare-runtime.mjs main-api"
+        ],
+        "parallel": false,
+        "cwd": "main-api"
+      },
+      "configurations": {
+        "development": {
+          "commands": [
+            "webpack-cli build --node-env=development",
+            "node ../scripts/prepare-runtime.mjs main-api"
+          ]
+        },
+        "production": {}
+      },
+      "outputs": ["{workspaceRoot}/dist/main-api"]
+    },
+    "prune": {
+      "dependsOn": ["build"],
+      "executor": "nx:noop"
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "@nx/js:node",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "main-api:build",
+        "runBuildTargetDependencies": true,
+        "watch": true,
+        "inspect": false
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "main-api:build:development"
+        },
+        "production": {
+          "buildTarget": "main-api:build:production"
+        }
+      }
+    }
+  },
+  "tags": []
+}

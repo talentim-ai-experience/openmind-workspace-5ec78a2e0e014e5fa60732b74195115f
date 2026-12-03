@@ -1,0 +1,26 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "baseUrl": ".",
+    "paths": {
+      "@openmind/shared": ["shared/src/index.ts"],
+      "@openmind/shared/runtime-security": [
+        "shared/src/lib/runtime-security.ts"
+      ],
+      "@openmind/orchestrator-sdk": ["orchestrator-sdk/src/index.ts"],
+      "@openmind/shared/auth-token": ["shared/src/lib/auth/token.service.ts"]
+    }
+  }
+}

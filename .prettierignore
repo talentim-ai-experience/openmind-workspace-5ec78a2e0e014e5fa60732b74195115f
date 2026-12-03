@@ -1,0 +1,9 @@
+node_modules
+.nx
+dist
+coverage
+package-lock.json
+*.tf
+.terraform
+test-results
+playwright-report
