@@ -32,7 +32,7 @@ Run the one-off migration task described by Terraform outputs; wait for STOPPED 
 
 ## CI and release configuration
 
-Pull requests run format, lint, typecheck, privacy boundaries, mocked unit tests, PostgreSQL integration tests, desktop/mobile browser tests, application/Storybook builds and backend container builds. Terraform validation runs independently without cloud credentials.
+Pull requests run format, lint, typecheck, privacy boundaries, mocked unit tests, PostgreSQL integration tests, desktop/mobile browser tests, application/Storybook builds and backend container builds. Terraform validation runs independently without cloud credentials when Terraform files or the validation workflow change.
 
 Production release is manual, main-branch-only and requires a protected GitHub `production` environment with required reviewers. Configure environment variables AWS_REGION, AWS_ACCOUNT_ID, AWS_DEPLOY_ROLE_ARN and TF_PRODUCTION_VARIABLES (the JSON production variables), plus secrets TF_BACKEND_CONFIG and ORIGIN_VERIFY_SECRET. GitHub OIDC trust is restricted to the exact repository and production environment. There are no long-lived AWS access keys.
 
