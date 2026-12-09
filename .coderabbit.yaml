@@ -166,7 +166,7 @@ knowledge_base:
   learnings:
     scope: local
   issues:
-    scope: global
+    scope: local
   pull_requests:
     scope: local
   automatic_linking_mode: disabled
