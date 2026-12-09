@@ -359,6 +359,18 @@ button svg {
   padding: 4px 8px;
   max-width: 100%;
 }
+.agent-attribution-chip {
+  display: inline-block;
+  max-width: 100%;
+  margin-block-end: 1rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 8px;
+  background: var(--user, #efedf5);
+  color: var(--ink, #29272f);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
 .message h2 {
   font-size: 1.2rem;
   font-weight: 550;
