@@ -84,6 +84,43 @@ describe('ArchiveThreadConfirmationDialog', () => {
     expect(screen.getByText('this conversation thread')).toBeTruthy();
   });
 
+  it('restores focus to the opener after the dialog is removed', () => {
+    const { rerender } = render(
+      <>
+        <button type="button">Open dialog</button>
+        <ArchiveThreadConfirmationDialog
+          isOpen={false}
+          onCancel={onCancel}
+          onConfirm={onConfirm}
+        />
+      </>,
+    );
+    const opener = screen.getByRole('button', { name: 'Open dialog' });
+    opener.focus();
+    rerender(
+      <>
+        <button type="button">Open dialog</button>
+        <ArchiveThreadConfirmationDialog
+          isOpen
+          onCancel={onCancel}
+          onConfirm={onConfirm}
+        />
+      </>,
+    );
+    screen.getByRole('button', { name: 'Cancel' }).focus();
+    rerender(
+      <>
+        <button type="button">Open dialog</button>
+        <ArchiveThreadConfirmationDialog
+          isOpen={false}
+          onCancel={onCancel}
+          onConfirm={onConfirm}
+        />
+      </>,
+    );
+    expect(document.activeElement).toBe(opener);
+  });
+
   it('calls the appropriate action and handles Escape as cancellation', () => {
     render(
       <ArchiveThreadConfirmationDialog

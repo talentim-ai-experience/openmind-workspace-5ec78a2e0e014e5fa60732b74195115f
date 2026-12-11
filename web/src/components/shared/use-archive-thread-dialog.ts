@@ -7,8 +7,12 @@ export function useArchiveThreadDialog(isOpen: boolean) {
     const dialog = dialogRef.current;
     if (!isOpen || !dialog) return;
 
+    const opener = document.activeElement;
     dialog.showModal();
-    return () => dialog.close();
+    return () => {
+      dialog.close();
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+    };
   }, [isOpen]);
 
   return dialogRef;
