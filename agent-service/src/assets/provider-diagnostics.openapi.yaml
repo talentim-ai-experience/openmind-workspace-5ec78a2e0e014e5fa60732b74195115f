@@ -1,0 +1,187 @@
+openapi: 3.0.3
+info:
+  title: OpenMind LLM Provider Diagnostics API
+  version: 1.0.0
+  description: Intended internal agent-service contract for checking the configured LLM provider and model.
+servers:
+  - url: /api
+    description: Agent-service API prefix.
+paths:
+  /health/llm:
+    get:
+      operationId: getLlmProviderHealth
+      summary: Check the active LLM provider and model
+      description: >-
+        Reports health for the provider and model selected by agent-service.
+        This endpoint is intended for authenticated service-to-service requests.
+      security:
+        - InternalServiceToken: []
+      responses:
+        '200':
+          description: The active provider is healthy or is degraded and still serving requests.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/DiagnosticsCacheControl'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProviderHealthResponse'
+                  - type: object
+                    properties:
+                      status:
+                        type: string
+                        enum: [healthy, degraded]
+              examples:
+                healthy:
+                  summary: OpenAI is serving requests normally.
+                  value:
+                    status: healthy
+                    provider: openai
+                    model: gpt-4.1-mini
+                degraded:
+                  summary: Gemini is serving requests with intermittent rate limiting.
+                  value:
+                    status: degraded
+                    provider: gemini
+                    model: gemini-3.1-flash-lite
+                    error:
+                      code: upstream_rate_limited
+                      message: The provider is intermittently rate limiting requests.
+        '401':
+          description: The internal service token is missing or invalid.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/DiagnosticsCacheControl'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/DiagnosticsRequestError'
+                  - type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                        enum: [401]
+              example:
+                statusCode: 401
+                message: Invalid internal service token.
+        '503':
+          description: Upstream disruption prevents the active provider from serving requests for the configured model.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/DiagnosticsCacheControl'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProviderHealthResponse'
+                  - type: object
+                    properties:
+                      status:
+                        type: string
+                        enum: [down]
+              example:
+                status: down
+                provider: openai
+                model: gpt-4.1-mini
+                error:
+                  code: upstream_unavailable
+                  message: The provider is currently unavailable.
+        '500':
+          description: An internal diagnostics failure prevented the service from determining provider health.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/DiagnosticsCacheControl'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/DiagnosticsRequestError'
+                  - type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                        enum: [500]
+              example:
+                statusCode: 500
+                message: The request could not be completed.
+components:
+  securitySchemes:
+    InternalServiceToken:
+      type: apiKey
+      in: header
+      name: x-internal-service-token
+      description: The credential used by trusted internal callers of agent-service.
+  headers:
+    DiagnosticsCacheControl:
+      description: Health and error responses must not be cached.
+      schema:
+        type: string
+        enum: [no-store]
+  schemas:
+    ProviderHealthResponse:
+      type: object
+      description: The operational state of the configured provider and model.
+      additionalProperties: false
+      required: [status, provider, model]
+      oneOf:
+        - properties:
+            status:
+              type: string
+              enum: [healthy]
+          not:
+            required: [error]
+        - properties:
+            status:
+              type: string
+              enum: [degraded, down]
+          required: [error]
+      properties:
+        status:
+          $ref: '#/components/schemas/ProviderStatusEnum'
+        provider:
+          type: string
+          description: The LLM provider currently selected by agent-service.
+          enum: [openai, gemini]
+        model:
+          type: string
+          description: The model identifier configured for the active provider.
+          minLength: 1
+        error:
+          $ref: '#/components/schemas/ProviderErrorDetails'
+    ProviderErrorDetails:
+      type: object
+      description: Sanitized diagnostic details for a degraded or down provider.
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: A stable category for the upstream problem.
+          enum: [upstream_rate_limited, upstream_timeout, upstream_unavailable]
+        message:
+          type: string
+          description: A service-authored summary that excludes provider response bodies, credentials, and request content.
+          minLength: 1
+    ProviderStatusEnum:
+      type: string
+      description: >-
+        healthy means the provider is serving requests normally.
+        degraded means it can still serve requests but is experiencing a partial disruption.
+        down means an upstream disruption prevents it from serving requests for the configured model.
+      enum: [healthy, degraded, down]
+    DiagnosticsRequestError:
+      type: object
+      description: The standard agent-service error envelope for a rejected or failed diagnostics request.
+      additionalProperties: false
+      required: [statusCode, message]
+      properties:
+        statusCode:
+          type: integer
+          description: The HTTP status code of the response.
+          enum: [401, 500]
+        message:
+          type: string
+          description: A sanitized explanation that excludes credentials and internal exception details.
+          minLength: 1
